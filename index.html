@@ -6,37 +6,37 @@
   <title>Quick Chatbot — Sharp Stateless QA</title>
   <style>
     :root {
-      --bg: #031217;
-      --grid: rgba(16, 185, 129, 0.055);
-      --glow-blue: rgba(14, 165, 233, 0.14);
-      --glow-green: rgba(16, 185, 129, 0.13);
-      --card: #072027;
-      --surface: #04171d;
-      --text: #e6f7f5;
-      --muted: #7eb5b2;
-      --border: #12404a;
-      --accent: #14c8a6;
-      --accent-blue: #0ea5e9;
-      --accent-ink: #03181a;
-      --accent-hover: #2dd4bf;
-      --accent-soft: rgba(20, 200, 166, 0.12);
+      --bg: #100814;
+      --grid: rgba(199, 156, 255, 0.04);
+      --glow-blue: rgba(155, 28, 72, 0.22);
+      --glow-green: rgba(183, 148, 244, 0.15);
+      --card: #190e20;
+      --surface: #120917;
+      --text: #f7f3fc;
+      --muted: #ccbadd;
+      --border: #43244e;
+      --accent: #c79cff;
+      --accent-blue: #9b1c48;
+      --accent-ink: #ffffff;
+      --accent-hover: #d8b8ff;
+      --accent-soft: rgba(199, 156, 255, 0.14);
     }
 
     .theme-light {
-      --bg: #e7f4f3;
-      --grid: rgba(13, 148, 136, 0.06);
-      --glow-blue: rgba(2, 132, 199, 0.08);
-      --glow-green: rgba(5, 150, 105, 0.08);
-      --card: #f8fcfc;
-      --surface: #edf7f6;
-      --text: #06282e;
-      --muted: #3a6b70;
-      --border: #b6dbd8;
-      --accent: #0d9488;
-      --accent-blue: #0284c7;
+      --bg: #f6eff9;
+      --grid: rgba(136, 19, 55, 0.04);
+      --glow-blue: rgba(155, 28, 72, 0.08);
+      --glow-green: rgba(124, 58, 237, 0.08);
+      --card: #ffffff;
+      --surface: #faf6fd;
+      --text: #1c0d24;
+      --muted: #5c436b;
+      --border: #d9c5e8;
+      --accent: #7c3aed;
+      --accent-blue: #881337;
       --accent-ink: #ffffff;
-      --accent-hover: #0f766e;
-      --accent-soft: rgba(13, 148, 136, 0.1);
+      --accent-hover: #6d28d9;
+      --accent-soft: rgba(124, 58, 237, 0.1);
     }
 
     * {
@@ -73,10 +73,15 @@
       max-width: 660px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--accent);
-      border-radius: 4px;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
+      border-top: 3px solid var(--accent-blue);
+      border-radius: 6px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
       padding: 26px;
+    }
+
+    input::placeholder {
+      color: var(--muted);
+      opacity: 0.85;
     }
 
     .header {
@@ -192,15 +197,15 @@
       margin-top: 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 3px;
-      padding: 16px;
-      min-height: 128px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 5px;
+      padding: 18px;
+      min-height: 132px;
       max-height: 360px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
     }
 
     .answer-header {
@@ -214,9 +219,9 @@
     }
 
     .question-label {
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--accent);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -231,27 +236,28 @@
     }
 
     .answer-text {
-      font-size: 0.95rem;
-      line-height: 1.65;
+      font-size: 1rem;
+      line-height: 1.7;
       color: var(--text);
       white-space: pre-wrap;
     }
 
     .answer-meta {
-      margin-top: 12px;
+      margin-top: 14px;
       padding-top: 8px;
       border-top: 1px dashed var(--border);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
     }
 
     .placeholder {
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       color: var(--muted);
       text-align: center;
+      margin: auto 0;
     }
 
     .examples {
