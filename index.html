@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple React Chatbot</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #182030;
+      --muted: #647087;
+      --border: #e2e8f0;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --answer-bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      padding: 28px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .title-wrap h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .title-wrap p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .input-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-form input {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-form input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .btn {
+      padding: 0 18px;
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      height: 30px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
+
+    .btn-clear:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .answer-box {
+      margin-top: 20px;
+      background: var(--answer-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .answer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .question-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .answer-text {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .placeholder {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #eff6ff;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+  <script>
+    (function () {
+      const e = React.createElement;
+      const { useState, useRef } = React;
+
+      // Safe arithmetic expression parser (no eval)
+      function evaluateMath(raw) {
+        const cleaned = raw
+          .trim()
+          .replace(/[?!]+$/g, "")
+          .toLowerCase()
+          .replace(/^(what is|calculate|compute|solve|evaluate)\s+/i, "")
+          .replace(/square root of\s+([0-9.]+)/g, "sqrt($1)")
+          .replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/g, "($1/100)*$2")
+          .replace(/\bpi\b/g, String(Math.PI))
+          .replace(/\be\b/g, String(Math.E))
+          .replace(/\s+/g, "");
+
+        if (!/^[0-9.+\-*/%^()sqrtabscointlg]+$/i.test(cleaned)) return null;
+        if (!/\d/.test(cleaned)) return null;
+
+        let pos = 0;
+        const peek = () => cleaned[pos];
+        const consume = () => cleaned[pos++];
+
+        function parseExpression() {
+          let val = parseTerm();
+          while (peek() === "+" || peek() === "-") {
+            const op = consume();
+            const right = parseTerm();
+            val = op === "+" ? val + right : val - right;
+          }
+          return val;
+        }
+
+        function parseTerm() {
+          let val = parsePower();
+          while (peek() === "*" || peek() === "/" || peek() === "%") {
+            const op = consume();
+            const right = parsePower();
+            if (op === "*") val *= right;
+            else if (op === "/") val /= right;
+            else val %= right;
+          }
+          return val;
+        }
+
+        function parsePower() {
+          let val = parseUnary();
+          if (peek() === "^") {
+            consume();
+            val = Math.pow(val, parsePower());
+          }
+          return val;
+        }
+
+        function parseUnary() {
+          if (peek() === "-") {
+            consume();
+            return -parseUnary();
+          }
+          if (peek() === "+") {
+            consume();
+            return parseUnary();
+          }
+          return parsePrimary();
+        }
+
+        function parsePrimary() {
+          if (peek() === "(") {
+            consume();
+            const val = parseExpression();
+            if (consume() !== ")") throw new Error("Missing )");
+            return val;
+          }
+
+          const fnMatch = cleaned.slice(pos).match(/^(sqrt|abs|sin|cos|tan|log)\(/);
+          if (fnMatch) {
+            const fn = fnMatch[1];
+            pos += fn.length + 1;
+            const arg = parseExpression();
+            if (consume() !== ")") throw new Error("Missing )");
+            const fns = {
+              sqrt: Math.sqrt,
+              abs: Math.abs,
+              sin: Math.sin,
+              cos: Math.cos,
+              tan: Math.tan,
+              log: Math.log10
+            };
+            return fns[fn](arg);
+          }
+
+          const numMatch = cleaned.slice(pos).match(/^\d+(?:\.\d+)?/);
+          if (numMatch) {
+            pos += numMatch[0].length;
+            return parseFloat(numMatch[0]);
+          }
+          throw new Error("Invalid token");
+        }
+
+        try {
+          const result = parseExpression();
+          if (pos !== cleaned.length || !Number.isFinite(result)) return null;
+          const rounded = Math.round(result * 1e10) / 1e10;
+          return `${rounded}`;
+        } catch {
+          return null;
+        }
+      }
+
+      // Simple unit conversions
+      function convertUnits(q) {
+        const m = q.toLowerCase().match(
+          /(-?\d+(?:\.\d+)?)\s*(c|celsius|f|fahrenheit|k|kelvin|km|kilometers?|mi|miles?|m|meters?|ft|feet|kg|kilograms?|lbs?|pounds?)\s+(?:to|in)\s+(c|celsius|f|fahrenheit|k|kelvin|km|kilometers?|mi|miles?|m|meters?|ft|feet|kg|kilograms?|lbs?|pounds?)/
+        );
+        if (!m) return null;
+        const val = parseFloat(m[1]);
+        const norm = (u) => {
+          if (u.startsWith("c")) return "c";
+          if (u.startsWith("f") && !u.startsWith("ft")) return "f";
+          if (u.startsWith("k") && !u.startsWith("km") && !u.startsWith("kg")) return "k";
+          if (u.startsWith("km") || u.startsWith("kilometer")) return "km";
+          if (u.startsWith("mi")) return "mi";
+          if (u === "m" || u.startsWith("meter")) return "m";
+          if (u === "ft" || u === "feet") return "ft";
+          if (u.startsWith("kg") || u.startsWith("kilogram")) return "kg";
+          if (u.startsWith("lb") || u.startsWith("pound")) return "lb";
+          return u;
+        };
+        const from = norm(m[2]);
+        const to = norm(m[3]);
+        const fmt = (n) => Math.round(n * 1000) / 1000;
+
+        if (from === to) return `${val} ${to}`;
+        if (from === "c" && to === "f") return `${val}°C = ${fmt((val * 9) / 5 + 32)}°F`;
+        if (from === "f" && to === "c") return `${val}°F = ${fmt(((val - 32) * 5) / 9)}°C`;
+        if (from === "c" && to === "k") return `${val}°C = ${fmt(val + 273.15)} K`;
+        if (from === "k" && to === "c") return `${val} K = ${fmt(val - 273.15)}°C`;
+        if (from === "km" && to === "mi") return `${val} km = ${fmt(val * 0.621371)} miles`;
+        if (from === "mi" && to === "km") return `${val} miles = ${fmt(val * 1.60934)} km`;
+        if (from === "m" && to === "ft") return `${val} m = ${fmt(val * 3.28084)} ft`;
+        if (from === "ft" && to === "m") return `${val} ft = ${fmt(val * 0.3048)} m`;
+        if (from === "kg" && to === "lb") return `${val} kg = ${fmt(val * 2.20462)} lbs`;
+        if (from === "lb" && to === "kg") return `${val} lbs = ${fmt(val * 0.453592)} kg`;
+        return null;
+      }
+
+      // Fast local answers (greetings, date/time, small talk, basics)
+      function getLocalAnswer(q) {
+        const text = q.trim().toLowerCase();
+
+        if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(text)) {
+          return "Hello! Ask me anything — math, definitions, conversions, date/time, or general questions.";
+        }
+        if (/how are you/.test(text)) {
+          return "I'm doing great and ready to answer your questions!";
+        }
+        if (/^(thanks|thank you|thx)\b/.test(text)) {
+          return "You're welcome! Feel free to ask another question.";
+        }
+        if (/^(bye|goodbye|see you)\b/.test(text)) {
+          return "Goodbye! Come back anytime you have a question.";
+        }
+        if (/who (are you|made you|created you)|what are you/.test(text)) {
+          return "I'm a lightweight, stateless React chatbot. I answer your questions without storing any conversation history.";
+        }
+        if (/what can you do|help/.test(text) && text.length < 30) {
+          return "I can solve math, convert units, tell the date/time, define words, and answer general knowledge questions — all without keeping history.";
+        }
+        if (/\bjoke\b/.test(text)) {
+          const jokes = [
+            "Why do programmers prefer dark mode? Because light attracts bugs.",
+            "Why did the JavaScript developer wear glasses? Because they couldn't C#.",
+            "How many programmers does it take to change a light bulb? None — that's a hardware problem."
+          ];
+          return jokes[Math.floor(Math.random() * jokes.length)];
+        }
+        if (/\b(time|clock)\b/.test(text) && /what|current|now/.test(text)) {
+          return `The current time is ${new Date().toLocaleTimeString()}.`;
+        }
+        if (/\b(date|today|day is it|year is it)\b/.test(text)) {
+          return `Today is ${new Date().toLocaleDateString(undefined, {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+          })}.`;
+        }
+
+        const unitResult = convertUnits(q);
+        if (unitResult) return unitResult;
+
+        const mathResult = evaluateMath(q);
+        if (mathResult !== null) return `Answer: ${mathResult}`;
+
+        return null;
+      }
+
+      function extractTopic(q) {
+        return q
+          .trim()
+          .replace(/[?!.]+$/g, "")
+          .replace(/^(who|what|where|when|why|how)\s+(is|are|was|were|did|do|does|can)\s+/i, "")
+          .replace(/^(tell me about|explain|define|meaning of|what does)\s+/i, "")
+          .replace(/^the\s+/i, "")
+          .replace(/\s+mean$/i, "")
+          .trim();
+      }
+
+      const OFFLINE_TOPICS = {
+        react: "React is a JavaScript library created by Meta for building fast, component-based user interfaces.",
+        javascript: "JavaScript is the core programming language of the web, used to make web pages interactive and run apps on servers via Node.js.",
+        html: "HTML (HyperText Markup Language) is the standard language for structuring content on the web.",
+        css: "CSS (Cascading Style Sheets) controls the layout, colors, fonts, and visual presentation of web pages.",
+        python: "Python is a high-level, readable programming language widely used for automation, web backends, data science, and AI."
+      };
+
+      async function fetchAnswer(question) {
+        const local = getLocalAnswer(question);
+        if (local) return local;
+
+        const lower = question.trim().toLowerCase();
+        const topic = extractTopic(question) || question.trim();
+
+        // Try free dictionary lookup for definition queries
+        if (/^(define|meaning of|what does)\b/.test(lower) && topic && !topic.includes(" ")) {
+          try {
+            const res = await fetch(
+              `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(topic)}`
+            );
+            if (res.ok) {
+              const data = await res.json();
+              const meaning = data?.[0]?.meanings?.[0];
+              const def = meaning?.definitions?.[0]?.definition;
+              if (def) {
+                return `${data[0].word} (${meaning.partOfSpeech}): ${def}`;
+              }
+            }
+          } catch {
+            // Fall through to Wikipedia
+          }
+        }
+
+        // Query Wikipedia for general knowledge questions
+        try {
+          const url =
+            "https://en.wikipedia.org/w/api.php?action=query&generator=search" +
+            `&gsrsearch=${encodeURIComponent(topic)}&gsrlimit=1` +
+            "&prop=extracts&exintro=1&explaintext=1&exsentences=4&format=json&origin=*";
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const pages = data?.query?.pages;
+            if (pages) {
+              const page = Object.values(pages)[0];
+              if (page?.extract) {
+                return page.extract.trim();
+              }
+            }
+          }
+        } catch {
+          // Offline or network blocked
+        }
+
+        const offlineHit = OFFLINE_TOPICS[topic.toLowerCase()];
+        if (offlineHit) return offlineHit;
+
+        return `I couldn't reach a live lookup for "${question.trim()}". If you're offline, I can still handle math (e.g. "25 * 48"), unit conversions (e.g. "100 c to f"), date/time, and basic topics; when online, I can answer general knowledge and dictionary questions too.`;
+      }
+
+      const SAMPLE_QUESTIONS = [
+        "What is React?",
+        "25 * 48 + 10",
+        "100 c to f",
+        "Define serendipity"
+      ];
+
+      function App() {
+        const [input, setInput] = useState("");
+        const [currentQA, setCurrentQA] = useState(null);
+        const [loading, setLoading] = useState(false);
+        const inputRef = useRef(null);
+
+        async function askQuestion(rawText) {
+          const q = rawText.trim();
+          if (!q || loading) return;
+
+          setLoading(true);
+          setInput("");
+          const answer = await fetchAnswer(q);
+          // Only holds the current answer — no history is stored
+          setCurrentQA({ question: q, answer });
+          setLoading(false);
+          if (inputRef.current) inputRef.current.focus();
+        }
+
+        function handleSubmit(ev) {
+          ev.preventDefault();
+          askQuestion(input);
+        }
+
+        return e(
+          "div",
+          { className: "card" },
+          e(
+            "div",
+            { className: "header" },
+            e(
+              "div",
+              { className: "title-wrap" },
+              e("h1", null, "Quick Chatbot"),
+              e("p", null, "Ask any question — zero history saved")
+            ),
+            e("span", { className: "badge" }, "Stateless")
+          ),
+          e(
+            "form",
+            { className: "input-form", onSubmit: handleSubmit },
+            e("input", {
+              ref: inputRef,
+              type: "text",
+              value: input,
+              onChange: (ev) => setInput(ev.target.value),
+              placeholder: "Ask anything...",
+              disabled: loading,
+              autoFocus: true
+            }),
+            e(
+              "button",
+              {
+                className: "btn btn-primary",
+                type: "submit",
+                disabled: loading || !input.trim()
+              },
+              loading ? "Thinking..." : "Ask"
+            )
+          ),
+          e(
+            "div",
+            { className: "answer-box" },
+            loading
+              ? e("p", { className: "placeholder" }, "Finding an answer...")
+              : currentQA
+              ? e(
+                  React.Fragment,
+                  null,
+                  e(
+                    "div",
+                    { className: "answer-header" },
+                    e("span", { className: "question-label" }, `Q: ${currentQA.question}`),
+                    e(
+                      "button",
+                      {
+                        type: "button",
+                        className: "btn btn-clear",
+                        onClick: () => setCurrentQA(null)
+                      },
+                      "Clear"
+                    )
+                  ),
+                  e("div", { className: "answer-text" }, currentQA.answer)
+                )
+              : e(
+                  "p",
+                  { className: "placeholder" },
+                  "Your answer will appear here. Previous answers are never stored."
+                )
+          ),
+          e(
+            "div",
+            { className: "examples" },
+            SAMPLE_QUESTIONS.map((sample) =>
+              e(
+                "button",
+                {
+                  key: sample,
+                  type: "button",
+                  className: "chip",
+                  onClick: () => askQuestion(sample)
+                },
+                sample
+              )
+            )
+          )
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+    })();
+  </script>
+</body>
+</html>
