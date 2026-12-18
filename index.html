@@ -199,6 +199,29 @@
       color: var(--accent);
       background: #eff6ff;
     }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .key-row input {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      color: var(--text);
+      background: #f8fafc;
+    }
+
+    .key-row input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
   </style>
 </head>
 <body>
@@ -425,7 +448,42 @@
         python: "Python is a high-level, readable programming language widely used for automation, web backends, data science, and AI."
       };
 
-      async function fetchAnswer(question) {
+      async function askGemini(question, apiKey) {
+        const res = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: question }] }]
+            })
+          }
+        );
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        return (
+          data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+          "No response returned."
+        );
+      }
+
+      async function fetchAnswer(question, apiKey) {
+        if (apiKey) {
+          try {
+            return await askGemini(question, apiKey);
+          } catch (err) {
+            return `Gemini API error: ${err.message}`;
+          }
+        }
+
         const local = getLocalAnswer(question);
         if (local) return local;
 
@@ -486,6 +544,7 @@
       ];
 
       function App() {
+        const [apiKey, setApiKey] = useState("");
         const [input, setInput] = useState("");
         const [currentQA, setCurrentQA] = useState(null);
         const [loading, setLoading] = useState(false);
@@ -497,7 +556,7 @@
 
           setLoading(true);
           setInput("");
-          const answer = await fetchAnswer(q);
+          const answer = await fetchAnswer(q, apiKey.trim());
           // Only holds the current answer — no history is stored
           setCurrentQA({ question: q, answer });
           setLoading(false);
@@ -521,7 +580,29 @@
               e("h1", null, "Quick Chatbot"),
               e("p", null, "Ask any question — zero history saved")
             ),
-            e("span", { className: "badge" }, "Stateless")
+            e("span", { className: "badge" }, apiKey.trim() ? "Gemini AI" : "Built-in")
+          ),
+          e(
+            "div",
+            { className: "key-row" },
+            e("input", {
+              type: "password",
+              value: apiKey,
+              onChange: (ev) => setApiKey(ev.target.value),
+              placeholder: "Optional: Paste Gemini API key (memory only, never saved)",
+              autoComplete: "off"
+            }),
+            apiKey
+              ? e(
+                  "button",
+                  {
+                    type: "button",
+                    className: "btn btn-clear",
+                    onClick: () => setApiKey("")
+                  },
+                  "Clear key"
+                )
+              : null
           ),
           e(
             "form",
