@@ -408,6 +408,20 @@
           ];
           return jokes[Math.floor(Math.random() * jokes.length)];
         }
+        if (/\b(fun fact|random fact|fact)\b/.test(text) && text.length < 35) {
+          const facts = [
+            "Honey never spoils—archaeologists have found 3,000-year-old honey in Egyptian tombs that is still edible.",
+            "Octopuses have three hearts and blue blood.",
+            "A day on Venus is longer than a year on Venus."
+          ];
+          return facts[Math.floor(Math.random() * facts.length)];
+        }
+        if (/\b(motivat|quote|inspir)\b/.test(text) && text.length < 40) {
+          return "Start where you are, use what you have, and focus on one small step forward today.";
+        }
+        if (/\b(haiku|poem)\b/.test(text) && text.length < 40) {
+          return "Quiet screen aglow,\nOne question sparks an answer,\nThen fades like the wind.";
+        }
         if (/\b(time|clock)\b/.test(text) && /what|current|now/.test(text)) {
           return `The current time is ${new Date().toLocaleTimeString()}.`;
         }
@@ -433,11 +447,44 @@
         return q
           .trim()
           .replace(/[?!.]+$/g, "")
+          .replace(/^(please\s+|can you\s+|could you\s+)/i, "")
           .replace(/^(who|what|where|when|why|how)\s+(is|are|was|were|did|do|does|can)\s+/i, "")
-          .replace(/^(tell me about|explain|define|meaning of|what does)\s+/i, "")
-          .replace(/^the\s+/i, "")
+          .replace(/^(tell me about|what do you know about|explain|define|meaning of|what does)\s+/i, "")
+          .replace(/^(the|a|an)\s+/i, "")
           .replace(/\s+mean$/i, "")
           .trim();
+      }
+
+      async function searchWikipedia(query) {
+        const searchUrl = (term) =>
+          "https://en.wikipedia.org/w/api.php?action=query&list=search" +
+          `&srsearch=${encodeURIComponent(term)}&srinfo=suggestion&srlimit=3&format=json&origin=*`;
+
+        const res = await fetch(searchUrl(query));
+        if (!res.ok) return null;
+        let data = await res.json();
+        let hits = data?.query?.search || [];
+
+        // Auto-retry with Wikipedia spelling suggestion (e.g. "photosyntasis" -> "photosynthesis")
+        if (!hits.length && data?.query?.searchinfo?.suggestion) {
+          const retry = await fetch(searchUrl(data.query.searchinfo.suggestion));
+          if (retry.ok) {
+            data = await retry.json();
+            hits = data?.query?.search || [];
+          }
+        }
+
+        for (const hit of hits) {
+          const sumRes = await fetch(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`
+          );
+          if (!sumRes.ok) continue;
+          const sum = await sumRes.json();
+          if (sum?.type !== "disambiguation" && sum?.extract) {
+            return sum.extract.trim();
+          }
+        }
+        return null;
       }
 
       const OFFLINE_TOPICS = {
@@ -509,23 +556,12 @@
           }
         }
 
-        // Query Wikipedia for general knowledge questions
+        // Query Wikipedia for general knowledge questions (supports typos & redirects)
         try {
-          const url =
-            "https://en.wikipedia.org/w/api.php?action=query&generator=search" +
-            `&gsrsearch=${encodeURIComponent(topic)}&gsrlimit=1` +
-            "&prop=extracts&exintro=1&explaintext=1&exsentences=4&format=json&origin=*";
-          const res = await fetch(url);
-          if (res.ok) {
-            const data = await res.json();
-            const pages = data?.query?.pages;
-            if (pages) {
-              const page = Object.values(pages)[0];
-              if (page?.extract) {
-                return page.extract.trim();
-              }
-            }
-          }
+          const wikiAnswer =
+            (await searchWikipedia(topic)) ||
+            (topic !== question.trim() ? await searchWikipedia(question.trim()) : null);
+          if (wikiAnswer) return wikiAnswer;
         } catch {
           // Offline or network blocked
         }
@@ -533,7 +569,7 @@
         const offlineHit = OFFLINE_TOPICS[topic.toLowerCase()];
         if (offlineHit) return offlineHit;
 
-        return `I couldn't reach a live lookup for "${question.trim()}". If you're offline, I can still handle math (e.g. "25 * 48"), unit conversions (e.g. "100 c to f"), date/time, and basic topics; when online, I can answer general knowledge and dictionary questions too.`;
+        return `I couldn't find an instant answer for "${question.trim()}" in Built-in mode. Try checking your connection, rephrasing as a key topic, or pasting a Gemini API key above for open-ended AI answers.`;
       }
 
       const SAMPLE_QUESTIONS = [
