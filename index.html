@@ -90,12 +90,6 @@
       text-transform: uppercase;
     }
 
-    .title-wrap p {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
     .header-actions {
       display: flex;
       align-items: center;
@@ -294,14 +288,6 @@
 
     .key-row input:focus {
       border-color: var(--accent);
-    }
-
-    .footer-hint {
-      margin-top: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.7rem;
-      color: var(--muted);
-      text-align: right;
     }
   </style>
 </head>
@@ -742,8 +728,7 @@
               e(
                 "div",
                 { className: "title-wrap" },
-                e("h1", null, "Quick Chatbot"),
-                e("p", null, "Stateless instant answers · Zero history saved")
+                e("h1", null, "Quick Chatbot")
               ),
               e(
                 "div",
@@ -767,7 +752,8 @@
                 type: showKey ? "text" : "password",
                 value: apiKey,
                 onChange: (ev) => setApiKey(ev.target.value),
-                placeholder: "Optional: Gemini API key (memory only, never saved)",
+                placeholder: "API Key",
+                "aria-label": "Gemini API key",
                 autoComplete: "off"
               }),
               apiKey
@@ -806,7 +792,7 @@
                 type: "text",
                 value: input,
                 onChange: (ev) => setInput(ev.target.value),
-                placeholder: "Ask anything — science, history, math, code, definitions...",
+                placeholder: "Ask anything...",
                 disabled: loading,
                 autoFocus: true
               }),
@@ -820,56 +806,52 @@
                 loading ? "..." : "Ask"
               )
             ),
-            e(
-              "div",
-              { className: "answer-box" },
-              loading
-                ? e("p", { className: "placeholder" }, "Processing query...")
-                : currentQA
-                ? e(
-                    React.Fragment,
-                    null,
-                    e(
-                      "div",
-                      { className: "answer-header" },
-                      e("span", { className: "question-label" }, `Q: ${currentQA.question}`),
-                      e(
-                        "div",
-                        { className: "answer-tools" },
+            loading || currentQA
+              ? e(
+                  "div",
+                  { className: "answer-box" },
+                  loading
+                    ? e("p", { className: "placeholder" }, "Processing query...")
+                    : e(
+                        React.Fragment,
+                        null,
                         e(
-                          "button",
-                          {
-                            type: "button",
-                            className: "btn btn-ghost",
-                            onClick: handleCopy
-                          },
-                          copied ? "Copied" : "Copy"
+                          "div",
+                          { className: "answer-header" },
+                          e("span", { className: "question-label" }, `Q: ${currentQA.question}`),
+                          e(
+                            "div",
+                            { className: "answer-tools" },
+                            e(
+                              "button",
+                              {
+                                type: "button",
+                                className: "btn btn-ghost",
+                                onClick: handleCopy
+                              },
+                              copied ? "Copied" : "Copy"
+                            ),
+                            e(
+                              "button",
+                              {
+                                type: "button",
+                                className: "btn btn-ghost",
+                                onClick: () => setCurrentQA(null)
+                              },
+                              "Clear"
+                            )
+                          )
                         ),
+                        e("div", { className: "answer-text" }, currentQA.answer),
                         e(
-                          "button",
-                          {
-                            type: "button",
-                            className: "btn btn-ghost",
-                            onClick: () => setCurrentQA(null)
-                          },
-                          "Clear"
+                          "div",
+                          { className: "answer-meta" },
+                          e("span", null, `SOURCE: ${currentQA.source.toUpperCase()}`),
+                          e("span", null, `${currentQA.ms} ms`)
                         )
                       )
-                    ),
-                    e("div", { className: "answer-text" }, currentQA.answer),
-                    e(
-                      "div",
-                      { className: "answer-meta" },
-                      e("span", null, `SOURCE: ${currentQA.source.toUpperCase()}`),
-                      e("span", null, `${currentQA.ms} ms`)
-                    )
-                  )
-                : e(
-                    "p",
-                    { className: "placeholder" },
-                    "Ask any question above. Answers appear here with zero history stored."
-                  )
-            ),
+                )
+              : null,
             e(
               "div",
               { className: "examples" },
@@ -885,11 +867,6 @@
                   sample
                 )
               )
-            ),
-            e(
-              "div",
-              { className: "footer-hint" },
-              "Press / to focus · Esc to clear · Stateless"
             )
           )
         );
