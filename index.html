@@ -3,17 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple React Chatbot</title>
+  <title>Quick Chatbot — Sharp Stateless QA</title>
   <style>
     :root {
-      --bg: #f4f6fb;
+      --bg: #0a0e14;
+      --grid: rgba(34, 211, 238, 0.04);
+      --card: #111722;
+      --surface: #0d121b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #232c3b;
+      --accent: #22d3ee;
+      --accent-ink: #071318;
+      --accent-hover: #06b6d4;
+      --accent-soft: rgba(34, 211, 238, 0.1);
+    }
+
+    .theme-light {
+      --bg: #eef2f6;
+      --grid: rgba(8, 145, 178, 0.05);
       --card: #ffffff;
-      --text: #182030;
-      --muted: #647087;
-      --border: #e2e8f0;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --answer-bg: #f8fafc;
+      --surface: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0891b2;
+      --accent-ink: #ffffff;
+      --accent-hover: #0e7490;
+      --accent-soft: rgba(8, 145, 178, 0.08);
     }
 
     * {
@@ -26,55 +43,79 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+    }
+
+    .shell {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .card {
       width: 100%;
-      max-width: 620px;
+      max-width: 660px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-      padding: 28px;
+      border-top: 3px solid var(--accent);
+      border-radius: 4px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.32);
+      padding: 26px;
     }
 
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
 
     .title-wrap h1 {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
     }
 
     .title-wrap p {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-top: 3px;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .badge {
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       color: var(--accent);
-      background: #eff6ff;
-      border: 1px solid #dbeafe;
-      padding: 4px 10px;
-      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      padding: 4px 9px;
+      border-radius: 2px;
     }
 
     .input-form {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     .input-form input {
@@ -82,32 +123,34 @@
       padding: 12px 14px;
       font-size: 0.95rem;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 3px;
       outline: none;
       color: var(--text);
-      background: #fff;
+      background: var(--surface);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .input-form input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      box-shadow: 0 0 0 2px var(--accent-soft);
     }
 
     .btn {
       padding: 0 18px;
       height: 44px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
       cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: all 0.15s ease;
     }
 
     .btn-primary {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -115,32 +158,38 @@
     }
 
     .btn-primary:disabled {
-      opacity: 0.6;
+      opacity: 0.5;
       cursor: not-allowed;
     }
 
-    .btn-clear {
-      background: transparent;
+    .btn-ghost {
+      background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
-      height: 30px;
+      height: 28px;
       padding: 0 10px;
-      font-size: 0.78rem;
-      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .btn-clear:hover {
-      background: #f1f5f9;
-      color: var(--text);
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .answer-box {
-      margin-top: 20px;
-      background: var(--answer-bg);
+      margin-top: 16px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      min-height: 110px;
+      border-left: 3px solid var(--accent);
+      border-radius: 3px;
+      padding: 16px;
+      min-height: 128px;
+      max-height: 360px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -151,6 +200,8 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
       gap: 10px;
     }
 
@@ -161,17 +212,36 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      flex: 1;
+    }
+
+    .answer-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .answer-text {
-      font-size: 0.96rem;
-      line-height: 1.6;
+      font-size: 0.95rem;
+      line-height: 1.65;
       color: var(--text);
       white-space: pre-wrap;
     }
 
+    .answer-meta {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
     .placeholder {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
       text-align: center;
     }
@@ -179,17 +249,17 @@
     .examples {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 14px;
     }
 
     .chip {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      background: #f8fafc;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
+      border-radius: 2px;
+      padding: 5px 10px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -197,30 +267,38 @@
     .chip:hover {
       border-color: var(--accent);
       color: var(--accent);
-      background: #eff6ff;
+      background: var(--accent-soft);
     }
 
     .key-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
     .key-row input {
       flex: 1;
-      padding: 8px 12px;
-      font-size: 0.82rem;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 3px;
       outline: none;
       color: var(--text);
-      background: #f8fafc;
+      background: var(--surface);
     }
 
     .key-row input:focus {
       border-color: var(--accent);
-      background: #fff;
+    }
+
+    .footer-hint {
+      margin-top: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: right;
     }
   </style>
 </head>
@@ -233,7 +311,7 @@
   <script>
     (function () {
       const e = React.createElement;
-      const { useState, useRef } = React;
+      const { useState, useRef, useEffect } = React;
 
       // Safe arithmetic expression parser (no eval)
       function evaluateMath(raw) {
@@ -525,14 +603,14 @@
       async function fetchAnswer(question, apiKey) {
         if (apiKey) {
           try {
-            return await askGemini(question, apiKey);
+            return { text: await askGemini(question, apiKey), source: "Gemini AI" };
           } catch (err) {
-            return `Gemini API error: ${err.message}`;
+            return { text: `Gemini API error: ${err.message}`, source: "Gemini Error" };
           }
         }
 
         const local = getLocalAnswer(question);
-        if (local) return local;
+        if (local) return { text: local, source: "Local Engine" };
 
         const lower = question.trim().toLowerCase();
         const topic = extractTopic(question) || question.trim();
@@ -548,7 +626,10 @@
               const meaning = data?.[0]?.meanings?.[0];
               const def = meaning?.definitions?.[0]?.definition;
               if (def) {
-                return `${data[0].word} (${meaning.partOfSpeech}): ${def}`;
+                return {
+                  text: `${data[0].word} (${meaning.partOfSpeech}): ${def}`,
+                  source: "Dictionary"
+                };
               }
             }
           } catch {
@@ -561,19 +642,23 @@
           const wikiAnswer =
             (await searchWikipedia(topic)) ||
             (topic !== question.trim() ? await searchWikipedia(question.trim()) : null);
-          if (wikiAnswer) return wikiAnswer;
+          if (wikiAnswer) return { text: wikiAnswer, source: "Wikipedia" };
         } catch {
           // Offline or network blocked
         }
 
         const offlineHit = OFFLINE_TOPICS[topic.toLowerCase()];
-        if (offlineHit) return offlineHit;
+        if (offlineHit) return { text: offlineHit, source: "Offline Knowledge" };
 
-        return `I couldn't find an instant answer for "${question.trim()}" in Built-in mode. Try checking your connection, rephrasing as a key topic, or pasting a Gemini API key above for open-ended AI answers.`;
+        return {
+          text: `I couldn't find an instant answer for "${question.trim()}" in Built-in mode. Try checking your connection, rephrasing as a key topic, or pasting a Gemini API key above for open-ended AI answers.`,
+          source: "Fallback"
+        };
       }
 
       const SAMPLE_QUESTIONS = [
-        "What is React?",
+        "Tell me about photosynthesis",
+        "Who is Nikola Tesla?",
         "25 * 48 + 10",
         "100 c to f",
         "Define serendipity"
@@ -581,20 +666,50 @@
 
       function App() {
         const [apiKey, setApiKey] = useState("");
+        const [showKey, setShowKey] = useState(false);
+        const [lightTheme, setLightTheme] = useState(false);
         const [input, setInput] = useState("");
         const [currentQA, setCurrentQA] = useState(null);
+        const [copied, setCopied] = useState(false);
         const [loading, setLoading] = useState(false);
         const inputRef = useRef(null);
+
+        useEffect(() => {
+          function onKeyDown(ev) {
+            if (ev.key === "Escape") {
+              setCurrentQA(null);
+              return;
+            }
+            if (
+              ev.key === "/" &&
+              document.activeElement?.tagName !== "INPUT" &&
+              document.activeElement?.tagName !== "TEXTAREA"
+            ) {
+              ev.preventDefault();
+              if (inputRef.current) inputRef.current.focus();
+            }
+          }
+          window.addEventListener("keydown", onKeyDown);
+          return () => window.removeEventListener("keydown", onKeyDown);
+        }, []);
 
         async function askQuestion(rawText) {
           const q = rawText.trim();
           if (!q || loading) return;
 
           setLoading(true);
+          setCopied(false);
           setInput("");
-          const answer = await fetchAnswer(q, apiKey.trim());
+          const start = performance.now();
+          const result = await fetchAnswer(q, apiKey.trim());
+          const ms = Math.max(0, Math.round(performance.now() - start));
           // Only holds the current answer — no history is stored
-          setCurrentQA({ question: q, answer });
+          setCurrentQA({
+            question: q,
+            answer: result.text,
+            source: result.source,
+            ms
+          });
           setLoading(false);
           if (inputRef.current) inputRef.current.focus();
         }
@@ -604,109 +719,174 @@
           askQuestion(input);
         }
 
+        function handleCopy() {
+          if (!currentQA?.answer || !navigator.clipboard) return;
+          navigator.clipboard.writeText(currentQA.answer).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }).catch(() => {});
+        }
+
         return e(
           "div",
-          { className: "card" },
+          { className: lightTheme ? "shell theme-light" : "shell" },
           e(
             "div",
-            { className: "header" },
+            { className: "card" },
             e(
               "div",
-              { className: "title-wrap" },
-              e("h1", null, "Quick Chatbot"),
-              e("p", null, "Ask any question — zero history saved")
-            ),
-            e("span", { className: "badge" }, apiKey.trim() ? "Gemini AI" : "Built-in")
-          ),
-          e(
-            "div",
-            { className: "key-row" },
-            e("input", {
-              type: "password",
-              value: apiKey,
-              onChange: (ev) => setApiKey(ev.target.value),
-              placeholder: "Optional: Paste Gemini API key (memory only, never saved)",
-              autoComplete: "off"
-            }),
-            apiKey
-              ? e(
+              { className: "header" },
+              e(
+                "div",
+                { className: "title-wrap" },
+                e("h1", null, "Quick Chatbot"),
+                e("p", null, "Stateless instant answers · Zero history saved")
+              ),
+              e(
+                "div",
+                { className: "header-actions" },
+                e(
                   "button",
                   {
                     type: "button",
-                    className: "btn btn-clear",
-                    onClick: () => setApiKey("")
+                    className: "btn btn-ghost",
+                    onClick: () => setLightTheme((v) => !v)
                   },
-                  "Clear key"
-                )
-              : null
-          ),
-          e(
-            "form",
-            { className: "input-form", onSubmit: handleSubmit },
-            e("input", {
-              ref: inputRef,
-              type: "text",
-              value: input,
-              onChange: (ev) => setInput(ev.target.value),
-              placeholder: "Ask anything...",
-              disabled: loading,
-              autoFocus: true
-            }),
+                  lightTheme ? "Dark" : "Light"
+                ),
+                e("span", { className: "badge" }, apiKey.trim() ? "Gemini AI" : "Built-in")
+              )
+            ),
             e(
-              "button",
-              {
-                className: "btn btn-primary",
-                type: "submit",
-                disabled: loading || !input.trim()
-              },
-              loading ? "Thinking..." : "Ask"
-            )
-          ),
-          e(
-            "div",
-            { className: "answer-box" },
-            loading
-              ? e("p", { className: "placeholder" }, "Finding an answer...")
-              : currentQA
-              ? e(
-                  React.Fragment,
-                  null,
-                  e(
-                    "div",
-                    { className: "answer-header" },
-                    e("span", { className: "question-label" }, `Q: ${currentQA.question}`),
+              "div",
+              { className: "key-row" },
+              e("input", {
+                type: showKey ? "text" : "password",
+                value: apiKey,
+                onChange: (ev) => setApiKey(ev.target.value),
+                placeholder: "Optional: Gemini API key (memory only, never saved)",
+                autoComplete: "off"
+              }),
+              apiKey
+                ? e(
+                    React.Fragment,
+                    null,
                     e(
                       "button",
                       {
                         type: "button",
-                        className: "btn btn-clear",
-                        onClick: () => setCurrentQA(null)
+                        className: "btn btn-ghost",
+                        onClick: () => setShowKey((v) => !v)
+                      },
+                      showKey ? "Hide" : "Show"
+                    ),
+                    e(
+                      "button",
+                      {
+                        type: "button",
+                        className: "btn btn-ghost",
+                        onClick: () => {
+                          setApiKey("");
+                          setShowKey(false);
+                        }
                       },
                       "Clear"
                     )
-                  ),
-                  e("div", { className: "answer-text" }, currentQA.answer)
-                )
-              : e(
-                  "p",
-                  { className: "placeholder" },
-                  "Your answer will appear here. Previous answers are never stored."
-                )
-          ),
-          e(
-            "div",
-            { className: "examples" },
-            SAMPLE_QUESTIONS.map((sample) =>
+                  )
+                : null
+            ),
+            e(
+              "form",
+              { className: "input-form", onSubmit: handleSubmit },
+              e("input", {
+                ref: inputRef,
+                type: "text",
+                value: input,
+                onChange: (ev) => setInput(ev.target.value),
+                placeholder: "Ask anything — science, history, math, code, definitions...",
+                disabled: loading,
+                autoFocus: true
+              }),
               e(
                 "button",
                 {
-                  key: sample,
-                  type: "button",
-                  className: "chip",
-                  onClick: () => askQuestion(sample)
+                  className: "btn btn-primary",
+                  type: "submit",
+                  disabled: loading || !input.trim()
                 },
-                sample
+                loading ? "..." : "Ask"
               )
+            ),
+            e(
+              "div",
+              { className: "answer-box" },
+              loading
+                ? e("p", { className: "placeholder" }, "Processing query...")
+                : currentQA
+                ? e(
+                    React.Fragment,
+                    null,
+                    e(
+                      "div",
+                      { className: "answer-header" },
+                      e("span", { className: "question-label" }, `Q: ${currentQA.question}`),
+                      e(
+                        "div",
+                        { className: "answer-tools" },
+                        e(
+                          "button",
+                          {
+                            type: "button",
+                            className: "btn btn-ghost",
+                            onClick: handleCopy
+                          },
+                          copied ? "Copied" : "Copy"
+                        ),
+                        e(
+                          "button",
+                          {
+                            type: "button",
+                            className: "btn btn-ghost",
+                            onClick: () => setCurrentQA(null)
+                          },
+                          "Clear"
+                        )
+                      )
+                    ),
+                    e("div", { className: "answer-text" }, currentQA.answer),
+                    e(
+                      "div",
+                      { className: "answer-meta" },
+                      e("span", null, `SOURCE: ${currentQA.source.toUpperCase()}`),
+                      e("span", null, `${currentQA.ms} ms`)
+                    )
+                  )
+                : e(
+                    "p",
+                    { className: "placeholder" },
+                    "Ask any question above. Answers appear here with zero history stored."
+                  )
+            ),
+            e(
+              "div",
+              { className: "examples" },
+              SAMPLE_QUESTIONS.map((sample) =>
+                e(
+                  "button",
+                  {
+                    key: sample,
+                    type: "button",
+                    className: "chip",
+                    onClick: () => askQuestion(sample)
+                  },
+                  sample
+                )
+              )
+            ),
+            e(
+              "div",
+              { className: "footer-hint" },
+              "Press / to focus · Esc to clear · Stateless"
             )
           )
         );
