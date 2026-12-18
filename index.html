@@ -6,31 +6,37 @@
   <title>Quick Chatbot — Sharp Stateless QA</title>
   <style>
     :root {
-      --bg: #0a0e14;
-      --grid: rgba(34, 211, 238, 0.04);
-      --card: #111722;
-      --surface: #0d121b;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --border: #232c3b;
-      --accent: #22d3ee;
-      --accent-ink: #071318;
-      --accent-hover: #06b6d4;
-      --accent-soft: rgba(34, 211, 238, 0.1);
+      --bg: #031217;
+      --grid: rgba(16, 185, 129, 0.055);
+      --glow-blue: rgba(14, 165, 233, 0.14);
+      --glow-green: rgba(16, 185, 129, 0.13);
+      --card: #072027;
+      --surface: #04171d;
+      --text: #e6f7f5;
+      --muted: #7eb5b2;
+      --border: #12404a;
+      --accent: #14c8a6;
+      --accent-blue: #0ea5e9;
+      --accent-ink: #03181a;
+      --accent-hover: #2dd4bf;
+      --accent-soft: rgba(20, 200, 166, 0.12);
     }
 
     .theme-light {
-      --bg: #eef2f6;
-      --grid: rgba(8, 145, 178, 0.05);
-      --card: #ffffff;
-      --surface: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --accent: #0891b2;
+      --bg: #e7f4f3;
+      --grid: rgba(13, 148, 136, 0.06);
+      --glow-blue: rgba(2, 132, 199, 0.08);
+      --glow-green: rgba(5, 150, 105, 0.08);
+      --card: #f8fcfc;
+      --surface: #edf7f6;
+      --text: #06282e;
+      --muted: #3a6b70;
+      --border: #b6dbd8;
+      --accent: #0d9488;
+      --accent-blue: #0284c7;
       --accent-ink: #ffffff;
-      --accent-hover: #0e7490;
-      --accent-soft: rgba(8, 145, 178, 0.08);
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.1);
     }
 
     * {
@@ -53,9 +59,11 @@
       padding: 20px;
       background-color: var(--bg);
       background-image:
+        radial-gradient(circle at 18% 20%, var(--glow-blue), transparent 45%),
+        radial-gradient(circle at 82% 80%, var(--glow-green), transparent 45%),
         linear-gradient(to right, var(--grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-      background-size: 28px 28px;
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
       color: var(--text);
       transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -67,7 +75,7 @@
       border: 1px solid var(--border);
       border-top: 3px solid var(--accent);
       border-radius: 4px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
       padding: 26px;
     }
 
@@ -149,12 +157,12 @@
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent));
       color: var(--accent-ink);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+      filter: brightness(1.08);
     }
 
     .btn-primary:disabled {
